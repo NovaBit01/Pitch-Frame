@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Investor Dashboard - PitchFrame</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <meta http-equiv="Cross-Origin-Opener-Policy" content="same-origin-allow-popups">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* Navigation */
+        .navbar {
+            background: white;
+            padding: 1rem 0;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #0d6efd;
+        }
+        .navbar-brand span {
+            color: #212529;
+        }
+        .nav-link {
+            color: #212529;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            transition: all 0.3s ease;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: #0d6efd;
+        }
+        .btn-primary {
+            background: #0d6efd;
+            border: none;
+            padding: 0.5rem 1.5rem;
+            font-weight: 500;
+        }
+        .btn-primary:hover {
+            background: #0a58ca;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 6rem 0;
+            margin-bottom: 4rem;
+        }
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+            line-height: 1.2;
+        }
+        .hero p {
+            font-size: 1.25rem;
+            color: #6c757d;
+            margin-bottom: 2rem;
+        }
+        .hero .btn {
+            padding: 0.75rem 2rem;
+            font-size: 1.1rem;
+            border-radius: 50px;
+        }
+        .hero img {
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Dashboard Layout */
+        .dashboard-container {
+            min-height: 100vh;
+            background-color: #f8f9fa;
+            padding: 2rem 0;
+        }
+        .sidebar {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            height: calc(100vh - 4rem);
+            position: sticky;
+            top: 2rem;
+        }
+        .main-content {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+        }
+
+        /* Startup Cards */
+        .startup-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+        .startup-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+        }
+        .startup-logo {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+        .startup-status {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        .status-seed { background-color: #d1e7dd; color: #0f5132; }
+        .status-series-a { background-color: #cff4fc; color: #055160; }
+        .status-series-b { background-color: #fff3cd; color: #856404; }
+
+        /* Footer */
+        .footer {
+            background: #212529;
+            color: white;
+            padding: 4rem 0;
+            margin-top: 4rem;
+        }
+        .footer h4, .footer h5 {
+            color: white;
+            margin-bottom: 1.5rem;
+        }
+        .footer a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        .footer a:hover {
+            color: white;
+        }
+        .social-links a {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            text-align: center;
+            line-height: 40px;
+            margin-right: 1rem;
+            transition: all 0.3s ease;
+        }
+        .social-links a:hover {
+            background: #0d6efd;
+            transform: translateY(-3px);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="index.html"><strong>Pitch<span>Frame</span></strong></a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link active" href="#dashboard">Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#favorites">Favorites</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#meetings">Meetings</a></li>
+                    <li class="nav-item"><a class="nav-link" href="settings.html">Settings</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" id="logoutBtn">Logout</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <h1>Welcome to Your <span class="text-primary">Investor Dashboard</span></h1>
+                    <p class="lead">Discover promising startups, analyze pitches, and connect with founders in real-time.</p>
+                    <div class="d-flex gap-3">
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#videoCallModal">
+                            <i class="fas fa-video me-2"></i>Start Video Call
+                        </button>
+                        <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#chatModal">
+                            <i class="fas fa-comments me-2"></i>Open Chat
+                        </button>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2340&q=80" alt="Investor Dashboard" class="img-fluid">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="dashboard-container">
+        <div class="container">
+            <div class="row">
+                <!-- Sidebar -->
+                <div class="col-md-3">
+                    <div class="sidebar">
+                        <div class="mb-4">
+                            <h4 class="mb-0"><strong>Pitch<span class="text-primary">Frame</span></strong></h4>
+                            <p class="text-muted mb-0">Investor Dashboard</p>
+                        </div>
+                        <nav class="nav flex-column">
+                            <a class="nav-link active" href="#dashboard">
+                                <i class="fas fa-home"></i>
+                                Dashboard
+                            </a>
+                            <a class="nav-link" href="#favorites">
+                                <i class="fas fa-heart"></i>
+                                Favorites
+                            </a>
+                            <a class="nav-link" href="#meetings">
+                                <i class="fas fa-calendar"></i>
+                                Meetings
+                            </a>
+                            <a class="nav-link" href="settings.html">
+                                <i class="fas fa-cog"></i>
+                                Settings
+                            </a>
+                        </nav>
+                    </div>
+                </div>
+                
+                <!-- Main Content -->
+                <div class="col-md-9">
+                    <div class="main-content">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h2 class="mb-0">Startup Portfolio</h2>
+                            <div class="d-flex gap-2">
+                                <div class="input-group" style="width: 300px;">
+                                    <input type="text" class="form-control" placeholder="Search startups..." aria-label="Search startups">
+                                    <button class="btn btn-primary" type="button">
+                                        <i class="fas fa-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Filters -->
+                        <div class="filter-section">
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <label for="industryFilter" class="form-label">Industry</label>
+                                    <select class="form-select" id="industryFilter">
+                                        <option value="all">All Industries</option>
+                                        <option value="ai">AI/ML</option>
+                                        <option value="fintech">FinTech</option>
+                                        <option value="health">HealthTech</option>
+                                        <option value="saas">SaaS</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label for="stageFilter" class="form-label">Stage</label>
+                                    <select class="form-select" id="stageFilter">
+                                        <option value="all">All Stages</option>
+                                        <option value="seed">Seed</option>
+                                        <option value="series-a">Series A</option>
+                                        <option value="series-b">Series B</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label for="sortBy" class="form-label">Sort By</label>
+                                    <select class="form-select" id="sortBy">
+                                        <option value="recent">Most Recent</option>
+                                        <option value="valuation">Valuation</option>
+                                        <option value="growth">Growth Rate</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Startup List -->
+                        <div class="row" id="startupList">
+                            <!-- Startup cards will be dynamically inserted here -->
+                            <div class="col-md-6 mb-4">
+                                <div class="startup-card card h-100" data-bs-toggle="modal" data-bs-target="#startupDetailModal">
+                                    <div class="card-body">
+                                        <div class="d-flex align-items-center mb-3">
+                                            <img src="https://via.placeholder.com/60" alt="Startup Logo" class="startup-logo me-3">
+                                            <div>
+                                                <h5 class="card-title mb-0">TechVision AI</h5>
+                                                <span class="startup-status status-seed">Seed Stage</span>
+                                            </div>
+                                        </div>
+                                        <p class="card-text">AI-powered visual recognition platform for industrial applications.</p>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <small class="text-muted">Valuation: $5M</small>
+                                            </div>
+                                            <div>
+                                                <button class="btn btn-sm btn-outline-primary">
+                                                    <i class="fas fa-heart"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- More startup cards... -->
+                        </div>
+
+                        <!-- Pagination -->
+                        <nav aria-label="Startup list pagination" class="mt-4">
+                            <ul class="pagination justify-content-center">
+                                <li class="page-item disabled">
+                                    <a class="page-link" href="#" tabindex="-1">Previous</a>
+                                </li>
+                                <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                                <li class="page-item"><a class="page-link" href="#">2</a></li>
+                                <li class="page-item"><a class="page-link" href="#">3</a></li>
+                                <li class="page-item">
+                                    <a class="page-link" href="#">Next</a>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4 mb-4 mb-lg-0">
+                    <h4 class="mb-4"><strong>Pitch<span class="text-primary">Frame</span></strong></h4>
+                    <p>Empowering startups with AI-powered pitch analysis and expert mentorship to accelerate their growth journey.</p>
+                </div>
+                <div class="col-lg-2 col-md-4 mb-4 mb-md-0">
+                    <h5 class="mb-3">Platform</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="pitch-submission.html">Submit Pitch</a></li>
+                        <li><a href="mentor-dashboard.html">Mentor Dashboard</a></li>
+                        <li><a href="AI_analyzer.html">AI Analysis</a></li>
+                        <li><a href="settings.html">Settings</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-2 col-md-4 mb-4 mb-md-0">
+                    <h5 class="mb-3">Company</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#about">About Us</a></li>
+                        <li><a href="#careers">Careers</a></li>
+                        <li><a href="#blog">Blog</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-2 col-md-4 mb-4 mb-md-0">
+                    <h5 class="mb-3">Legal</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#privacy">Privacy Policy</a></li>
+                        <li><a href="#terms">Terms of Service</a></li>
+                        <li><a href="#cookies">Cookie Policy</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-2">
+                    <h5 class="mb-3">Connect</h5>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-linkedin"></i></a>
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+            </div>
+            <hr class="my-4">
+            <div class="text-center">
+                <p class="mb-0">&copy; 2023 PitchFrame. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Firebase SDK -->
+    <script type="module" src="firebase-config.js"></script>
+    
+    <!-- Custom JS -->
+    <script type="module" src="investor-dashboard.js"></script>
+    
+    <!-- Video Call SDK -->
+    <script src="https://sdk.videosdk.live/js-sdk/0.0.59/videosdk.js"></script>
+    <script>
+        // Initialize Video SDK
+        const videoSDK = new VideoSDK({
+            apiKey: 'YOUR_VIDEO_SDK_API_KEY',
+            containerId: 'video-call-container',
+            participantId: 'investor-' + Date.now(),
+            meetingId: null,
+            name: 'Investor',
+            micEnabled: true,
+            webcamEnabled: true,
+            chatEnabled: true
+        });
+
+        // Handle video call buttons
+        document.querySelectorAll('[data-bs-toggle="modal"][data-bs-target="#videoCallModal"]').forEach(button => {
+            button.addEventListener('click', () => {
+                const startupId = button.closest('.startup-card').dataset.startupId;
+                startVideoCall(startupId);
+            });
+        });
+
+        function startVideoCall(startupId) {
+            // Generate a unique meeting ID
+            const meetingId = 'meeting-' + startupId + '-' + Date.now();
+            
+            // Update video call container
+            const videoContainer = document.querySelector('.video-call-container');
+            videoContainer.innerHTML = `
+                <div class="video-grid">
+                    <div class="local-video">
+                        <video autoplay playsinline muted></video>
+                    </div>
+                    <div class="remote-video">
+                        <video autoplay playsinline></video>
+                    </div>
+                </div>
+                <div class="video-controls">
+                    <button id="toggleMic"><i class="fas fa-microphone"></i></button>
+                    <button id="toggleVideo"><i class="fas fa-video"></i></button>
+                    <button id="endCall"><i class="fas fa-phone-slash"></i></button>
+                </div>
+            `;
+
+            // Start the meeting
+            videoSDK.join({
+                meetingId: meetingId,
+                onMeetingJoined: () => {
+                    console.log('Meeting joined successfully');
+                },
+                onMeetingLeft: () => {
+                    console.log('Meeting left');
+                    document.querySelector('#videoCallModal').modal('hide');
+                }
+            });
+        }
+    </script>
+</body>
+</html> 

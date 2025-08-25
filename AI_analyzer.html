@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="dark-mode.css">
+    <style>
+        .analyzer-container {
+            min-height: 100vh;
+            background-color: #f8f9fa;
+            padding: 2rem 0;
+        }
+        .sidebar {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+            height: calc(100vh - 4rem);
+            position: sticky;
+            top: 2rem;
+        }
+        .main-content {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+        }
+        .nav-link {
+            color: #6c757d;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            transition: all 0.3s ease;
+        }
+        .nav-link:hover, .nav-link.active {
+            background-color: #e9ecef;
+            color: #0d6efd;
+        }
+        .nav-link i {
+            width: 20px;
+            margin-right: 0.5rem;
+        }
+        .upload-area {
+            border: 2px dashed #dee2e6;
+            border-radius: 10px;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .upload-area:hover {
+            border-color: #0d6efd;
+            background-color: #f8f9fa;
+        }
+        .analysis-results {
+            display: none;
+        }
+        .progress {
+            height: 25px;
+        }
+        .card {
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: none;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .dropdown-menu {
+            min-width: 200px;
+        }
+
+        .dropdown-item {
+            padding: 0.5rem 1rem;
+        }
+
+        .form-select {
+            max-width: 200px;
+        }
+
+        .badge {
+            padding: 0.5em 0.8em;
+        }
+    </style>
+</head>
+<body>
+    <div class="analyzer-container">
+        <div class="container">
+            <div class="row">
+                <!-- Sidebar -->
+                <div class="col-md-3">
+                    <div class="sidebar">
+                        <div class="mb-4">
+                            <a href="index.html" class="text-decoration-none">
+                            <h4 class="mb-0"><strong>Pitch<span class="text-primary">Frame</span></strong></h4>
+                            <p class="text-muted mb-0">AI Analysis</p>
+                            </a>
+                        </div>
+                        <nav class="nav flex-column">
+                            <a class="nav-link active" href="AI_analyzer.html">
+                                <i class="fas fa-chart-line"></i>
+                                AI Analysis
+                            </a>
+                            <a class="nav-link" href="history.html">
+                                <i class="fas fa-history"></i>
+                                History
+                            </a>
+                            <a class="nav-link" href="settings.html">
+                                <i class="fas fa-cog"></i>
+                                Settings
+                            </a>
+                            
+                        </nav>
+                    </div>
+                </div>
+                
+                <!-- Main Content -->
+                <div class="col-md-9">
+                    <div class="container">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h2>Pitch Analysis Dashboard</h2>
+                            <div class="d-flex gap-2">
+                                <select class="form-select" id="industryFilter">
+                                    <option value="">All Industries</option>
+                                    <option value="Technology">Technology</option>
+                                    <option value="Healthcare">Healthcare</option>
+                                    <option value="Finance">Finance</option>
+                                    <option value="Education">Education</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                                <select class="form-select" id="sortBy">
+                                    <option value="newest">Newest First</option>
+                                    <option value="oldest">Oldest First</option>
+                                    <option value="revenue">Highest Revenue</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <!-- Pitch Cards Container -->
+                        <div class="row g-4" id="pitchCardsContainer">
+                            <!-- Cards will be dynamically inserted here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script type="module" src="firebase-config.js"></script>
+    <script src="dark-mode.js"></script>
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js';
+        import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js';
+        import { 
+            getFirestore, 
+            collection, 
+            query, 
+            getDocs,
+            orderBy,
+            where,
+            doc,
+            updateDoc 
+        } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore.js';
+        import { firebaseConfig } from './firebase-config.js';
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Make db and doc available globally
+        window.db = db;
+        window.doc = doc;
+        window.updateDoc = updateDoc;
+
+        // Function to format currency
+        function formatCurrency(amount) {
+            if (!amount && amount !== 0) return 'Not Specified';
+            return new Intl.NumberFormat('en-IN', {
+                style: 'currency',
+                currency: 'INR',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(amount);
+        }
+
+        // Function to format date
+        function formatDate(timestamp) {
+            if (!timestamp || !timestamp.toDate) return 'Date not available';
+            const date = timestamp.toDate();
+            return new Intl.DateTimeFormat('en-IN', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+            }).format(date);
+        }
+
+        // Function to load and display pitches
+        async function loadPitches() {
+            try {
+                const container = document.getElementById('pitchCardsContainer');
+                container.innerHTML = '<div class="col-12 text-center"><div class="spinner-border text-primary" role="status"></div></div>';
+
+                const pitchesRef = collection(db, 'pitches');
+                let q = query(pitchesRef, orderBy('createdAt', 'desc'));
+
+                // Get industry filter value
+                const industryFilter = document.getElementById('industryFilter').value;
+                if (industryFilter) {
+                    q = query(q, where('industry', '==', industryFilter));
+                }
+
+                const querySnapshot = await getDocs(q);
+                let pitches = [];
+
+                querySnapshot.forEach((doc) => {
+                    pitches.push({
+                        id: doc.id,
+                        ...doc.data()
+                    });
+                });
+
+                // Apply sorting
+                const sortBy = document.getElementById('sortBy').value;
+                if (sortBy === 'revenue') {
+                    pitches.sort((a, b) => (b.revenue || 0) - (a.revenue || 0));
+                } else if (sortBy === 'oldest') {
+                    pitches.reverse();
+                }
+
+                if (pitches.length === 0) {
+                    container.innerHTML = `
+                        <div class="col-12">
+                            <div class="alert alert-info">
+                                No pitches found. ${industryFilter ? 'Try changing the industry filter.' : ''}
+                            </div>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = pitches.map(pitch => `
+                    <div class="col-md-6 col-lg-4 mb-4">
+                        <div class="card h-100">
+                            <div class="card-header bg-light">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h5 class="card-title mb-0" style="font-size: 1.2rem; text-transform: uppercase;">${pitch.companyName || 'Unnamed Company'}</h5>
+                                    <span class="badge bg-primary">${pitch.industry || 'Unspecified'}</span>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <h6 class="text-muted">Business Details</h6>
+                                    <p class="card-text">${pitch.tagline || 'No tagline provided'}</p>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span class="text-muted">Current Revenue:</span>
+                                        <strong>${formatCurrency(pitch.revenue)}</strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span class="text-muted">Funding Stage:</span>
+                                        <strong>${pitch.fundingStage || 'Not specified'}</strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between">
+                                        <span class="text-muted">Funding Amount:</span>
+                                        <strong>${formatCurrency(pitch.fundingAmount)}</strong>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <h6 class="text-muted">Problem Statement</h6>
+                                    <p class="card-text">${pitch.problem || 'No problem statement provided'}</p>
+                                </div>
+                            </div>
+                            <div class="card-footer bg-white">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <small class="text-muted">
+                                        <i class="far fa-calendar me-1"></i>
+                                        Submitted: ${formatDate(pitch.createdAt)}
+                                    </small>
+                                    <div>
+                                        <span class="badge bg-${pitch.status === 'pending' ? 'warning' : 'success'}">
+                                            ${pitch.status === 'pending' ? 'Pending Review' : 'Reviewed'}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="mt-3 d-flex gap-2">
+                                    <button class="btn btn-sm btn-outline-primary w-100" 
+                                            onclick="window.location.href='pitch-details.html?id=${pitch.id}'">
+                                        <i class="fas fa-eye me-1"></i> View Details
+                                    </button>
+                                    <button class="btn btn-sm btn-primary w-100" 
+                                            onclick="analyzePitch('${pitch.id}')">
+                                        <i class="fas fa-chart-line me-1"></i> Analyze
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+
+            } catch (error) {
+                console.error('Error loading pitches:', error);
+                const container = document.getElementById('pitchCardsContainer');
+                container.innerHTML = `
+                    <div class="col-12">
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            Error loading pitches. Please try again later.
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // Add event listeners for filters
+        document.getElementById('industryFilter').addEventListener('change', loadPitches);
+        document.getElementById('sortBy').addEventListener('change', loadPitches);
+
+        // Initialize the dashboard
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) {
+                window.location.href = 'login.html';
+                return;
+            }
+            await loadPitches();
+        });
+
+        // Update the analyzePitch function
+        window.analyzePitch = async function(pitchId) {
+            try {
+                // Use the globally available db and doc
+                const pitchRef = window.doc(window.db, 'pitches', pitchId);
+                await window.updateDoc(pitchRef, {
+                    status: 'reviewed'
+                });
+
+                // Refresh the display to show the updated status
+                await loadPitches();
+
+                // Show success message
+                alert('Pitch analysis completed successfully!');
+            } catch (error) {
+                console.error('Error analyzing pitch:', error);
+                alert('Error updating pitch status. Please try again.');
+            }
+        };
+
+        // Add loading states:
+        document.getElementById('submitBtn').disabled = true;
+        try {
+            // ... submission code
+        } finally {
+            document.getElementById('submitBtn').disabled = false;
+        }
+
+        // Add error handling:
+        try {
+            // ... code
+        } catch (error) {
+            console.error('Error:', error);
+            alert('An error occurred. Please try again.');
+        }
+    </script>
+</body>
+</html> 
